@@ -1,0 +1,51 @@
+<!-- Demo helpers: Start Demo Class function + first-visit welcome popup -->
+<script>
+function tmStartDemoClass(btn){
+  if(btn){btn.disabled=true;btn.dataset.t=btn.innerHTML;btn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Starting...';}
+  fetch('/api/demo/start-class',{method:'POST',credentials:'same-origin'})
+    .then(function(r){return r.json();})
+    .then(function(d){if(d&&d.url){location.href=d.url;}else{alert((d&&d.error)||'Could not start the demo class');if(btn){btn.disabled=false;btn.innerHTML=btn.dataset.t;}}})
+    .catch(function(){alert('Could not start the demo class');if(btn){btn.disabled=false;btn.innerHTML=btn.dataset.t;}});
+}
+</script>
+{% if request.endpoint in ('home','dashboard') %}
+{% set _r = session.get('user_role') %}
+<div id="tmWelcome" class="tm-wl-back" style="display:none" role="dialog" aria-modal="true" aria-labelledby="tmWlTitle">
+  <div class="tm-wl-card">
+    <h2 id="tmWlTitle">Welcome to the NexGen Demo</h2>
+    <p class="tm-wl-sub">{% if _r == 'admin' %}You are logged in as <b>Admin</b>.{% elif _r == 'trainer' %}You are logged in as <b>Trainer</b>.{% else %}You are logged in as <b>Student</b>.{% endif %} Try these 3 things first:</p>
+    <ol class="tm-wl-steps">
+      {% if _r in ('admin','trainer') %}
+      <li><b>Start a live class:</b> click <i>Start Demo Class</i>. Allow camera and mic when the browser asks.</li>
+      <li><b>Left menu &rarr; Sessions:</b> see all classes and join any live class.</li>
+      <li><b>Left menu &rarr; Recordings:</b> play a ready-made class recording.</li>
+      {% else %}
+      <li><b>Left menu &rarr; Sessions:</b> join a live class (open the Trainer login in another browser to start one).</li>
+      <li><b>Left menu &rarr; Recordings:</b> watch a ready-made class recording.</li>
+      <li><b>Left menu &rarr; My Learning:</b> see courses, lessons and certificates.</li>
+      {% endif %}
+    </ol>
+    <p class="tm-wl-note">This is a demo with sample data. Feel free to click around.</p>
+    <div class="tm-wl-actions">
+      {% if _r in ('admin','trainer') %}<button type="button" class="btn btn-primary" onclick="tmStartDemoClass(this)"><i class="fa-solid fa-video"></i> Start Demo Class</button>{% endif %}
+      <a class="btn btn-secondary" href="{{ url_for('sessions_page') }}"><i class="fa-solid fa-calendar-days"></i> Open Sessions</a>
+      <button type="button" class="btn btn-secondary" onclick="tmCloseWelcome()">Got it</button>
+    </div>
+  </div>
+</div>
+<style>
+.tm-wl-back{position:fixed;inset:0;background:rgba(10,16,40,.55);z-index:2147482000;align-items:center;justify-content:center;padding:16px}
+.tm-wl-card{background:#fff;color:#1b2440;max-width:480px;width:100%;border-radius:16px;padding:24px 26px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.tm-wl-card h2{margin:0 0 6px;font-size:22px;color:#1b2440}
+.tm-wl-sub{margin:0 0 10px;color:#44506f;font-size:14px}
+.tm-wl-steps{margin:0 0 10px;padding-left:20px;font-size:14px;line-height:1.6;color:#1b2440}
+.tm-wl-note{margin:0 0 14px;font-size:12.5px;color:#6b7691}
+.tm-wl-actions{display:flex;flex-wrap:wrap;gap:8px}
+</style>
+<script>
+function tmCloseWelcome(){var e=document.getElementById('tmWelcome');if(e)e.style.display='none';try{sessionStorage.setItem('tm_welcome_done','1');}catch(x){}}
+(function(){var seen=false;try{seen=sessionStorage.getItem('tm_welcome_done')==='1';}catch(x){}
+if(!seen){var e=document.getElementById('tmWelcome');if(e)e.style.display='flex';}
+document.addEventListener('keydown',function(ev){if(ev.key==='Escape')tmCloseWelcome();});})();
+</script>
+{% endif %}

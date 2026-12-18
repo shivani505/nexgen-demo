@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Batch Students{% endblock %}
+{% block page_title %}Batch Students{% endblock %}
+{% block page_crumb %}{% if session.get('user_role') == 'admin' %}Students under every batch{% else %}Students in your batches{% endif %}{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <h3><i class="fa-solid fa-users"></i>&nbsp; {% if session.get('user_role') == 'admin' %}All Batches{% else %}My Batches{% endif %}
+      <span class="badge badge-blue">{{ cards|length }} batches</span>
+      <span class="badge badge-green">{{ total_students }} students</span></h3>
+  </div>
+  <div class="toolbar">
+    <div class="search-box">
+      <i class="fa-solid fa-magnifying-glass" style="color:var(--gray-500)"></i>
+      <input type="text" id="batchStudentSearch" placeholder="Search batch, course, trainer or student...">
+    </div>
+  </div>
+
+  {% for c in cards %}
+  <details class="bs-card" id="batch-{{ c.batch.id }}" {% if loop.first and cards|length == 1 %}open{% endif %}>
+    <summary>
+      <span class="bs-title"><i class="fa-solid fa-layer-group"></i> {{ c.batch.name }}</span>
+      <span class="bs-meta">{{ c.course }} &middot; Trainer: <b>{{ c.trainer }}</b>{% if c.batch.timing %} &middot; {{ c.batch.timing }}{% endif %}</span>
+      <span class="badge badge-blue">{{ c.students|length }}/{{ c.batch.capacity|default(0) }} students</span>
+    </summary>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Student</th><th>Email</th><th>Phone</th><th>Enrolled On</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          {% for st in c.students %}
+          <tr>
+            <td class="cell-strong">{{ st.name }}</td>
+            <td>{{ st.email }}</td>
+            <td>{{ st.phone }}</td>
+            <td class="cell-muted">{{ st.enrolled_at }}</td>
+            <td><span class="badge {{ 'badge-green' if st.status=='Active' else 'badge-gray' }}">{{ st.status }}</span></td>
+            <td><a class="action-btn" title="Full student report" href="{{ url_for('student_report', student_id=st.id) }}"><i class="fa-solid fa-chart-line"></i></a></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="cell-muted">No students have enrolled in this batch yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </details>
+  {% else %}
+  <div class="cell-muted" style="padding:24px;">{% if session.get('user_role') == 'admin' %}No batches yet. Add a batch from the Batches page.{% else %}No batches are assigned to you yet.{% endif %}</div>
+  {% endfor %}
+</div>
+
+<style>
+.bs-card{border:1px solid var(--gray-200,#e5e7eb);border-radius:10px;margin:12px 16px;background:var(--card-bg,#fff);}
+.bs-card>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:14px 16px;}
+.bs-card>summary::-webkit-details-marker{display:none;}
+.bs-card[open]>summary{border-bottom:1px solid var(--gray-200,#e5e7eb);}
+.bs-title{font-weight:600;}
+.bs-meta{color:var(--gray-500,#6b7280);font-size:13px;flex:1;}
+.bs-card .table-wrap{padding:6px 10px 12px;}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function(){
+  var cards=document.querySelectorAll('.bs-card');
+  function openFromHash(){
+    var id=(location.hash||'').replace('#','');
+    if(!id)return;
+    var el=document.getElementById(id);
+    if(el&&el.tagName==='DETAILS'){el.open=true;el.scrollIntoView({block:'start'});}
+  }
+  window.addEventListener('hashchange',openFromHash);openFromHash();
+  document.getElementById('batchStudentSearch').addEventListener('input',function(){
+    var q=this.value.toLowerCase().trim();
+    cards.forEach(function(c){
+      var show=!q||c.innerText.toLowerCase().indexOf(q)!==-1;
+      c.style.display=show?'':'none';
+      if(q&&show)c.open=true;
+    });
+  });
+})();
+</script>
+{% endblock %}

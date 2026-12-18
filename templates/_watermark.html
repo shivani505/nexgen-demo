@@ -1,0 +1,9 @@
+<!-- TechMisai watermark (shows on every page) -->
+<style>
+.tm-watermark{position:fixed;right:14px;bottom:14px;z-index:2147483000;pointer-events:none;
+  background:#fff;border-radius:10px;padding:2px 6px;box-shadow:0 2px 10px rgba(0,0,0,.18);opacity:.92;line-height:0}
+.tm-watermark img{height:34px;width:auto;display:block}
+@media (max-width:600px){.tm-watermark{right:8px;bottom:8px}.tm-watermark img{height:26px}}
+@media print{.tm-watermark{display:none}}
+</style>
+<div class="tm-watermark" aria-hidden="true"><img src="{{ url_for('static', filename='images/techmisai-watermark.png') }}" alt="TechMisai"></div>
